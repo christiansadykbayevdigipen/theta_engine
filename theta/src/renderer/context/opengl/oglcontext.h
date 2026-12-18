@@ -100,6 +100,14 @@ THETA_API void theta_rendering_context_vbo_destroy(theta_rendering_context* ctx,
 
 THETA_API void theta_rendering_context_ibo_init(theta_rendering_context* ctx, theta_opengl_index_buffer* ibo, u32* indices, u32 index_count);
 
+/* Fixed with the assistance of generative AI: index buffers had no destroy function, so they were never deleted. */
+/*
+@brief Destroys and clears the memory of the IBO
+@param ctx The rendering context.
+@param ibo A pointer to an initialized IBO object.
+*/
+THETA_API void theta_rendering_context_ibo_destroy(theta_rendering_context* ctx, theta_opengl_index_buffer* ibo);
+
 THETA_API void theta_rendering_context_destroy_opengl(theta_rendering_context* ctx);
 
 

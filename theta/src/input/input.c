@@ -160,6 +160,9 @@ void theta_input_system_destroy(theta_input_system** system) {
         return;
     }
 
+    /* Fixed with the assistance of generative AI: free the input bindings array, which used to leak. */
+    arrfree((*system)->inputs);
+
     free(*system);
     *system = NULL;
 }

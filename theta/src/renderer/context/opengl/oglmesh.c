@@ -89,6 +89,11 @@ void theta_mesh_destroy_opengl(theta_mesh* mesh) {
     theta_mesh_opengl_specifics* self = DATA_CAST(theta_mesh_opengl_specifics, mesh);
     theta_rendering_context_vao_destroy(ctx, &self->vao);
 
+    /* Fixed with the assistance of generative AI: delete the index buffer, which used to leak on the GPU. */
+    if(self->uses_ibo) {
+        theta_rendering_context_ibo_destroy(ctx, &self->ibo);
+    }
+
     /* Fixed with the assistance of generative AI: free the backend data, which used to leak. */
     free(mesh->uninterpreted_data);
     mesh->uninterpreted_data = NULL;

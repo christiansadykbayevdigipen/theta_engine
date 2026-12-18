@@ -189,6 +189,11 @@ void theta_rendering_context_ibo_init(theta_rendering_context* ctx, theta_opengl
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, 0);
 }
 
+/* Fixed with the assistance of generative AI: index buffers had no destroy function, so they were never deleted. */
+void theta_rendering_context_ibo_destroy(theta_rendering_context* ctx, theta_opengl_index_buffer* ibo) {
+    glDeleteBuffers(1, &ibo->index_buffer_id);
+}
+
 void theta_rendering_context_destroy_opengl(theta_rendering_context* ctx) {
     THETA_PROFILE();
 
