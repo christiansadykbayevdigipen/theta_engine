@@ -61,10 +61,9 @@ void start(theta_application* app) {
     ImGui_ImplOpenGL3_Init();
 
     // Initialize scene stuff'
-    theta_camera camera;
     mat4 projection;
     glm_perspective(glm_rad(90), 16.0f/9.0f, 0.001f, 1000.0f, projection);
-    theta_camera_init(&camera, projection);
+    theta_camera* camera = theta_camera_init(projection);
     theta_scene* scene = theta_scene_init(camera);
     theta_scene_manager_set_active_scene(scene);
 
@@ -192,8 +191,7 @@ void DrawObjectWizard(theta_application* app) {
 
         theta_renderable* renderable = theta_renderable_init(mesh, theta_material_init(material), shader);
 
-        theta_game_object wip;
-        theta_game_object_init(&wip, trsf, renderable, details.ObjectName);
+        theta_game_object* wip = theta_game_object_init(trsf, renderable, details.ObjectName);
 
         theta_scene_add_game_object(scene, wip);
 
@@ -208,7 +206,8 @@ void DrawObjectWizard(theta_application* app) {
 void QueryInput(theta_application* app, f64 elapsed) {
     // Camera movement
     if(ImGui::IsKeyDown(ImGuiKey_W)) {
-        theta_camera* camera = &theta_scene_manager_get_active_scene()->bound_camera;
+        theta_camera* camera = theta_scene_get_bound_camera(theta_scene_manager_get_active_scene());
+        theta_transform* camera_transform = theta_camera_get_transform(camera);
 
         vec3 forward;
 
@@ -216,10 +215,11 @@ void QueryInput(theta_application* app, f64 elapsed) {
 
         glm_vec3_scale(forward, elapsed*CAMERA_MOVEMENT_SPEED, forward);
 
-        glm_vec3_add(camera->transform.position, forward, camera->transform.position);
+        glm_vec3_add(camera_transform->position, forward, camera_transform->position);
     }
     if(ImGui::IsKeyDown(ImGuiKey_S)) {
-        theta_camera* camera = &theta_scene_manager_get_active_scene()->bound_camera;
+        theta_camera* camera = theta_scene_get_bound_camera(theta_scene_manager_get_active_scene());
+        theta_transform* camera_transform = theta_camera_get_transform(camera);
 
         vec3 forward;
 
@@ -227,44 +227,48 @@ void QueryInput(theta_application* app, f64 elapsed) {
 
         glm_vec3_scale(forward, elapsed*-CAMERA_MOVEMENT_SPEED, forward);
 
-        glm_vec3_add(camera->transform.position, forward, camera->transform.position);
+        glm_vec3_add(camera_transform->position, forward, camera_transform->position);
     }
 
     if(ImGui::IsKeyDown(ImGuiKey_D)) {
-        theta_camera* camera = &theta_scene_manager_get_active_scene()->bound_camera;
+        theta_camera* camera = theta_scene_get_bound_camera(theta_scene_manager_get_active_scene());
+        theta_transform* camera_transform = theta_camera_get_transform(camera);
         
         vec3 rot = {0.0f, 1.0f, 0.0f};
 
         glm_vec3_scale(rot, elapsed*CAMERA_MOVEMENT_SPEED, rot);
         
-        glm_vec3_add(camera->transform.rotation, rot, camera->transform.rotation);
+        glm_vec3_add(camera_transform->rotation, rot, camera_transform->rotation);
     }
     if(ImGui::IsKeyDown(ImGuiKey_A)) {
-        theta_camera* camera = &theta_scene_manager_get_active_scene()->bound_camera;
+        theta_camera* camera = theta_scene_get_bound_camera(theta_scene_manager_get_active_scene());
+        theta_transform* camera_transform = theta_camera_get_transform(camera);
         
         vec3 rot = {0.0f, 1.0f, 0.0f};
 
         glm_vec3_scale(rot, -elapsed*CAMERA_MOVEMENT_SPEED, rot);
         
-        glm_vec3_add(camera->transform.rotation, rot, camera->transform.rotation);
+        glm_vec3_add(camera_transform->rotation, rot, camera_transform->rotation);
     }
     if(ImGui::IsKeyDown(ImGuiKey_E)) {
-        theta_camera* camera = &theta_scene_manager_get_active_scene()->bound_camera;
+        theta_camera* camera = theta_scene_get_bound_camera(theta_scene_manager_get_active_scene());
+        theta_transform* camera_transform = theta_camera_get_transform(camera);
         
         vec3 poschange = {0.0f, 1.0f, 0.0f};
 
         glm_vec3_scale(poschange, -elapsed*CAMERA_MOVEMENT_SPEED, poschange);
         
-        glm_vec3_add(camera->transform.position, poschange, camera->transform.position);
+        glm_vec3_add(camera_transform->position, poschange, camera_transform->position);
     }
     if(ImGui::IsKeyDown(ImGuiKey_Q)) {
-        theta_camera* camera = &theta_scene_manager_get_active_scene()->bound_camera;
+        theta_camera* camera = theta_scene_get_bound_camera(theta_scene_manager_get_active_scene());
+        theta_transform* camera_transform = theta_camera_get_transform(camera);
         
         vec3 poschange = {0.0f, -1.0f, 0.0f};
 
         glm_vec3_scale(poschange, -elapsed*CAMERA_MOVEMENT_SPEED, poschange);
         
-        glm_vec3_add(camera->transform.position, poschange, camera->transform.position);
+        glm_vec3_add(camera_transform->position, poschange, camera_transform->position);
     }
 }
 
@@ -287,12 +291,13 @@ void DrawSceneHierarchy(theta_application* app) {
     
     ImGui::Begin("Lambda Scene View");
     for(u32 i = 0; i < theta_scene_get_game_object_count(scene); i++) {
-        theta_game_object* obj = theta_scene_get_game_objects(scene) + i;
+        theta_game_object* obj = theta_scene_get_game_objects(scene)[i];
+        theta_transform* obj_transform = theta_game_object_get_transform(obj);
 
-        ImGui::Text("Object Name: %s", obj->identifier);
-        ImGui::InputFloat3((std::string("Object Position") + std::string("##") + (char)i).c_str(), obj->transform.position);
-        ImGui::InputFloat3((std::string("Object Rotation") + std::string("##") + (char)i).c_str(), obj->transform.rotation);
-        ImGui::InputFloat3((std::string("Object Scale") + std::string("##") + (char)i).c_str(), obj->transform.scale);
+        ImGui::Text("Object Name: %s", theta_game_object_get_identifier(obj));
+        ImGui::InputFloat3((std::string("Object Position") + std::string("##") + (char)i).c_str(), obj_transform->position);
+        ImGui::InputFloat3((std::string("Object Rotation") + std::string("##") + (char)i).c_str(), obj_transform->rotation);
+        ImGui::InputFloat3((std::string("Object Scale") + std::string("##") + (char)i).c_str(), obj_transform->scale);
         bool deleteResult = ImGui::Button((std::string("Delete Object") + std::string("##") + (char)i).c_str());
 
         if(deleteResult) {

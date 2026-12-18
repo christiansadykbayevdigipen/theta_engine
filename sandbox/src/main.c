@@ -52,9 +52,10 @@ void vertically_look(vec3 axis) {
 void reset_thing(vec3 axis) {
     if(axis[0] > 0.0f) {
         theta_scene* scene = theta_scene_manager_get_active_scene();
-        scene->bound_camera.transform.rotation[0] = 0.0f;
-        scene->bound_camera.transform.rotation[1] = 0.0f;
-        scene->bound_camera.transform.rotation[2] = 0.0f;
+        theta_transform* camera_transform = theta_camera_get_transform(theta_scene_get_bound_camera(scene));
+        camera_transform->rotation[0] = 0.0f;
+        camera_transform->rotation[1] = 0.0f;
+        camera_transform->rotation[2] = 0.0f;
     }
 }
 
@@ -89,18 +90,16 @@ void make_a_bunch_of_thingies(theta_scene* scene) {
         char name[800];
         sprintf(name, "Special%d", i);
 
-        theta_game_object obj2;
-        theta_game_object_init(&obj2, trsf2, theta_renderable_init(mesh2, theta_material_init(mat2), shader2), name);
+        theta_game_object* obj2 = theta_game_object_init(trsf2, theta_renderable_init(mesh2, theta_material_init(mat2), shader2), name);
 
         theta_scene_add_game_object(scene, obj2);
     }
 }
 
 void sb_start(theta_application* app) {
-    theta_camera camera;
     mat4 proj;
     glm_perspective(glm_rad(90), 16.0f/9.0f, 0.01f, 1000.0f, proj);
-    theta_camera_init(&camera, proj);
+    theta_camera* camera = theta_camera_init(proj);
 
     theta_scene* scene = theta_scene_init(camera);
 
@@ -131,8 +130,7 @@ void sb_start(theta_application* app) {
 
     theta_shader_program* shader2 = theta_shader_program_init_type(THETA_SHADER_TYPE_LIGHTING_SHADER_TEXTURED);
 
-    theta_game_object obj2;
-    theta_game_object_init(&obj2, trsf2, theta_renderable_init(mesh2, theta_material_init(mat2), shader2), "Special2");
+    theta_game_object* obj2 = theta_game_object_init(trsf2, theta_renderable_init(mesh2, theta_material_init(mat2), shader2), "Special2");
 
     theta_scene_add_game_object(scene, obj2);
 
@@ -235,22 +233,24 @@ void sb_start(theta_application* app) {
 void sb_update(theta_application* app, f64 elapsed_time) {
     theta_scene* scene = theta_scene_manager_get_active_scene();
 
-    theta_camera* cam = &scene->bound_camera;
+    theta_camera* cam = theta_scene_get_bound_camera(scene);
+    theta_transform* cam_transform = theta_camera_get_transform(cam);
 
-    theta_game_object* obj = &scene->game_objects[0];
+    theta_game_object* obj = theta_scene_get_game_object(scene, 0);
 
     vec3 forward;
     theta_camera_get_forward_vector(cam, forward);
     vec3 dest;
     glm_vec3_scale(forward, g_player_movement * elapsed_time, dest);
-    glm_vec3_add(cam->transform.position, dest, cam->transform.position);
+    glm_vec3_add(cam_transform->position, dest, cam_transform->position);
 
-    cam->transform.position[1] += g_camera_vertical_movement * elapsed_time;
-    cam->transform.rotation[1] += g_camera_rotation_movement * elapsed_time;
-    cam->transform.rotation[0] += g_vertical_look * elapsed_time;
+    cam_transform->position[1] += g_camera_vertical_movement * elapsed_time;
+    cam_transform->rotation[1] += g_camera_rotation_movement * elapsed_time;
+    cam_transform->rotation[0] += g_vertical_look * elapsed_time;
 
-    scene->lights[0].location[0] += g_light_movement * elapsed_time;
-    scene->lights[0].location[1] += g_vertical_light_movement * elapsed_time;
+    theta_light* light = theta_scene_get_light(scene, 0);
+    light->location[0] += g_light_movement * elapsed_time;
+    light->location[1] += g_vertical_light_movement * elapsed_time;
 }
 
 void sb_terminate(theta_application* app) {

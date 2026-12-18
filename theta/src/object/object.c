@@ -1,12 +1,19 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "object.h"
+#include "object_internal.h"
 
 #include <malloc.h>
 #include <memory.h>
 
 #include "stb_ds.h"
 
-void theta_game_object_init(theta_game_object* obj, theta_transform transform, theta_renderable* renderable, const char* identifier) {
+theta_game_object* theta_game_object_init(theta_transform transform, theta_renderable* renderable, const char* identifier) {
     THETA_PROFILE();
+
+    theta_game_object* obj = INIT_STRUCT(theta_game_object);
 
     obj->components_length = 0;
     obj->transform = transform;
@@ -17,6 +24,16 @@ void theta_game_object_init(theta_game_object* obj, theta_transform transform, t
     c.type = THETA_COMPONENT_TYPE_RENDERABLE;
 
     theta_game_object_add_component(obj, c);
+
+    return obj;
+}
+
+theta_transform* theta_game_object_get_transform(theta_game_object* obj) {
+    return &obj->transform;
+}
+
+const char* theta_game_object_get_identifier(theta_game_object* obj) {
+    return obj->identifier;
 }
 
 void theta_game_object_add_component(theta_game_object* obj, theta_component component) {
@@ -73,6 +90,13 @@ void theta_game_object_get_model(theta_game_object* obj, mat4 model) {
     glm_mat4_copy(model_matrix, model);
 }
 
-void theta_game_object_destroy(theta_game_object* obj) {
+void theta_game_object_destroy(theta_game_object** obj) {
     THETA_PROFILE();
+
+    if(obj == NULL || *obj == NULL) {
+        return;
+    }
+
+    free(*obj);
+    *obj = NULL;
 }
