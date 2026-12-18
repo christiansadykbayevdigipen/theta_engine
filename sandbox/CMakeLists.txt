@@ -1,23 +1,14 @@
-cmake_minimum_required(VERSION 3.10)
+#
+# This file was refactored with the assistance of generative AI.
+#
+
+cmake_minimum_required(VERSION 3.21)
 
 project(sandbox)
 
-# add_compile_options(
-#   "-Wall" "-Wpedantic" "-Wextra" "-fexceptions"
-#   "$<$<CONFIG:DEBUG>:-O0;-g3;-ggdb>"
-# )
-
-set(CMAKE_BUILD_TYPE Debug)
-
-link_directories(../build/theta)
-
-link_libraries(-ltheta -lm)
-
-include_directories(../theta/src)
-include_directories(../stb)
-include_directories(../cglm/include)
-
-#message(STATUS "YES: " ${})
-#target_link_libraries(libtheta.dll.a)
-
 add_executable(sandbox src/main.c)
+
+target_link_libraries(sandbox PRIVATE theta)
+
+# Make sure res/ is mirrored into bin/res before sandbox runs.
+add_dependencies(sandbox sync_res)

@@ -1,15 +1,27 @@
-cmake_minimum_required(VERSION 3.11)
+#
+# This file was refactored with the assistance of generative AI.
+#
+
+cmake_minimum_required(VERSION 3.21)
 project(lambda)
 
 set(CMAKE_CXX_STANDARD 17)
 
-include_directories(../theta/src)
-include_directories(../cglm/include)
-include_directories(../imgui)
-include_directories(../glfw/include)
+set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/imgui)
 
-link_directories(../build/theta)
+add_executable(lambda
+    src/main.cpp
+    ${IMGUI_DIR}/imgui.cpp
+    ${IMGUI_DIR}/imgui_widgets.cpp
+    ${IMGUI_DIR}/imgui_tables.cpp
+    ${IMGUI_DIR}/imgui_draw.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_glfw.cpp
+    ${IMGUI_DIR}/backends/imgui_impl_opengl3.cpp
+)
 
-link_libraries(-ltheta)
+target_include_directories(lambda PRIVATE ${IMGUI_DIR})
 
-add_executable(lambda src/main.cpp ../imgui/imgui.cpp ../imgui/imgui_widgets.cpp ../imgui/imgui_tables.cpp ../imgui/imgui_draw.cpp ../imgui/backends/imgui_impl_glfw.cpp ../imgui/backends/imgui_impl_opengl3.cpp)
+target_link_libraries(lambda PRIVATE theta)
+
+# Make sure res/ is mirrored into bin/res before lambda runs.
+add_dependencies(lambda sync_res)

@@ -14,9 +14,14 @@
  5. Structs used to fill in uninterpreted data buffers must have the name of the inherited object name, followed by 'specifics.' For example, "theta_shared_window_specifics." Remember, theta_shared_window inherits theta_window.
 
 # How to build this project
- 1. Go into the root directory of this project.
- 2. Run ./build_glfw.bat or ./build_glfw.sh depending on whether you are on Windows or Linux.
- 3. Go to the higher directory than this, and run cmake -S this_folder -B wherever_you_want_the_build_directory and -G whatever kind of cmake build you want to make. If you are on windows, I would recommend making a MSVC solution.
+ Everything, including GLFW, builds through CMake (3.21 or newer). There are no scripts to run first.
+ 1. Clone with submodules: git clone --recursive <repo-url> (or run git submodule update --init in an existing clone).
+ 2. Configure: cmake -S . -B build (add -G to pick a generator. On Windows, a Visual Studio solution works well). Or just open the folder in an IDE with CMake support.
+ 3. Build: cmake --build build (or the build button in your IDE).
+
+ The programs, libtheta and the GLFW library all end up in build/bin. Every build also mirrors res/ into build/bin/res. New and changed files are copied, and files you deleted from res/ are deleted there too. Run the programs from build/bin so they find res/.
+
+ On Linux, GLFW needs the X11 and Wayland development packages. On Debian/Ubuntu: sudo apt install libwayland-dev libxkbcommon-dev wayland-protocols xorg-dev. To build without Wayland, add -DGLFW_BUILD_WAYLAND=OFF when configuring.
 
 # AI agent skills
  This repo has a skill for AI coding agents at .claude/skills/theta-engine/SKILL.md. Claude Code reads it from there. Antigravity and Codex read it through a symlink at .agents/skills/theta-engine, which points to the same folder, so there is only one file to edit.

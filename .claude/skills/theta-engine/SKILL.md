@@ -152,7 +152,8 @@ every other case the notice is mandatory, without exception.
 | `theta/src/{input,resource,logger,application,utils}/` | Other subsystems. |
 | `sandbox/src/main.c` | C test app that links `libtheta`. |
 | `lambda/src/main.cpp` | C++ app (editor work). |
-| `res/` | Assets (Sponza, textures, skybox). Copied next to the built apps. |
+| `res/` | Assets (Sponza, textures, skybox). Mirrored into `build/bin/res` on every build. |
+| `cmake/` | CMake helper scripts run by the build (`sync_res.cmake`). |
 
 The rendering architecture is known to need a rewrite. Don't start one unless asked.
 
@@ -193,16 +194,20 @@ Other conventions in the code:
   filling a passed-in pointer) is not done yet. Until the user asks for that
   refactor, follow whatever the surrounding code does.
 
-## Building (Linux)
+## Building
 
 ```sh
-./build_glfw.sh                 # once: builds GLFW into glfw_build/
 cmake -S . -B build
 cmake --build build
-./copy_res.sh                   # copies res/ into build/sandbox/res and build/lambda/res
 ```
 
-Builds are Debug (hard-coded in CMake). `sandbox` links `libtheta` from
-`build/theta`, so the build directory must be `build/` at the repo root. Windows
-uses the `.bat` equivalents. There are no tests. Check a change by building,
-then running `build/sandbox/sandbox` from `build/sandbox`.
+- Everything, GLFW included (as a shared library via `add_subdirectory(glfw)`),
+  builds through CMake 3.21+. There are no helper scripts; don't add any.
+- All programs and shared libraries go to `build/bin`. The `sync_res` target
+  (`cmake/sync_res.cmake`) mirrors `res/` into `build/bin/res` on every build,
+  including deletions.
+- Build type defaults to Debug; pass `-DCMAKE_BUILD_TYPE=Release` for release.
+- Linux needs the X11/Wayland dev packages for GLFW (see README), or configure
+  with `-DGLFW_BUILD_WAYLAND=OFF`.
+- There are no tests. Check a change by building, then running
+  `build/bin/sandbox` from `build/bin`.
