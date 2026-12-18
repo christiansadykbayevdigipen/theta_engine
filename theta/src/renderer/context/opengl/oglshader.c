@@ -1,3 +1,7 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "oglshader.h"
 
 #include <stdio.h>
@@ -9,8 +13,9 @@
 
 #include "renderer/material.h"
 
-#include "renderer/shader.h"
+#include "renderer/shader_internal.h"
 #include "renderer/texture.h"
+#include "renderer/uniform_buffer_internal.h"
 #include "renderer/context/opengl/ogltexture.h"
 
 static void tokenize_shader(const char* string, u32 max_length, char** v_source, char** f_source) {
@@ -353,7 +358,7 @@ void theta_shader_program_set_light_opengl(theta_shader_program* program, theta_
     theta_shader_program_bind_uniform1i_opengl(program, "theta_LightCount", light_count);
 }
 
-void theta_shader_program_give_uniform_buffer_opengl(theta_shader_program* program, theta_uniform_buffer buffer) {
+void theta_shader_program_give_uniform_buffer_opengl(theta_shader_program* program, theta_uniform_buffer* buffer) {
     AUTO_SELF(theta_shader_program_opengl_specifics, program);
 
     if(program->ubo_count + 1 > MAX_UBO_COUNT) {
@@ -362,5 +367,5 @@ void theta_shader_program_give_uniform_buffer_opengl(theta_shader_program* progr
     }
 
     program->ubos[program->ubo_count] = buffer;
-    self->ubos_associated_block_indices[program->ubo_count] = glGetUniformBlockIndex(self->programID, buffer.name);
+    self->ubos_associated_block_indices[program->ubo_count] = glGetUniformBlockIndex(self->programID, buffer->name);
 }

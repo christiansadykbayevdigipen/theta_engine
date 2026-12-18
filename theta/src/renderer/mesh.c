@@ -1,4 +1,13 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "mesh.h"
+
+#include <malloc.h>
+#include <memory.h>
+
+#include "mesh_internal.h"
 
 #include "renderer/renderer.h"
 
@@ -132,33 +141,37 @@ static u32 g_cube_indices[] = {
         22, 23, 20
 };
 
-void theta_mesh_init(theta_mesh* mesh, f32* vertices, u32 number_of_vertices, u32 dimension, u32* indices, u32 number_of_indices, f32* normals, u32 number_of_normals, f32* uvs, u32 number_of_uvs, theta_mesh_face_type face_type) {
+theta_mesh* theta_mesh_init(f32* vertices, u32 number_of_vertices, u32 dimension, u32* indices, u32 number_of_indices, f32* normals, u32 number_of_normals, f32* uvs, u32 number_of_uvs, theta_mesh_face_type face_type) {
     THETA_PROFILE();
+
+    theta_mesh* mesh = INIT_STRUCT(theta_mesh);
+    memset(mesh, 0, sizeof(theta_mesh));
 
     switch(theta_renderer_get_api()) {
     case THETA_API_OPENGL:
         theta_mesh_init_opengl(mesh, vertices, number_of_vertices, dimension, indices, number_of_indices, normals, number_of_normals, uvs, number_of_uvs, face_type);
-        break;
+        return mesh;
     default:
         THETA_FATAL("theta_mesh_init has failed. The reason being, an unsupported or non existent API was supplied to theta_mesh_init.\n");
-        break;
+        free(mesh);
+        return NULL;
     }
 }
 
-void theta_mesh_init_quad(theta_mesh* mesh) {
-    theta_mesh_init(mesh, g_quad_vertices, sizeof(g_quad_vertices) / sizeof(g_quad_vertices[0]), 3, g_quad_indices, sizeof(g_quad_indices) / sizeof(g_quad_indices[0]), NULL, 0, g_quad_tex_coords, sizeof(g_quad_tex_coords) / sizeof(g_quad_tex_coords[0]), THETA_MESH_FACE_TYPE_TRIANGLES);
+theta_mesh* theta_mesh_init_quad() {
+    return theta_mesh_init(g_quad_vertices, sizeof(g_quad_vertices) / sizeof(g_quad_vertices[0]), 3, g_quad_indices, sizeof(g_quad_indices) / sizeof(g_quad_indices[0]), NULL, 0, g_quad_tex_coords, sizeof(g_quad_tex_coords) / sizeof(g_quad_tex_coords[0]), THETA_MESH_FACE_TYPE_TRIANGLES);
 }
 
-void theta_mesh_init_cube(theta_mesh* mesh) {
-    theta_mesh_init(mesh, g_cube_vertices, sizeof(g_cube_vertices) / sizeof(g_cube_vertices[0]), 3, g_cube_indices, sizeof(g_cube_indices)/sizeof(g_cube_indices[0]), g_cube_normals, sizeof(g_cube_normals)/sizeof(g_cube_normals[0]), g_cube_tex_coords, sizeof(g_cube_tex_coords) / sizeof(g_cube_tex_coords[0]), THETA_MESH_FACE_TYPE_TRIANGLES);
+theta_mesh* theta_mesh_init_cube() {
+    return theta_mesh_init(g_cube_vertices, sizeof(g_cube_vertices) / sizeof(g_cube_vertices[0]), 3, g_cube_indices, sizeof(g_cube_indices)/sizeof(g_cube_indices[0]), g_cube_normals, sizeof(g_cube_normals)/sizeof(g_cube_normals[0]), g_cube_tex_coords, sizeof(g_cube_tex_coords) / sizeof(g_cube_tex_coords[0]), THETA_MESH_FACE_TYPE_TRIANGLES);
 }
 
-void theta_mesh_init_from_file(theta_mesh* mesh, const char* filename) {
+theta_mesh* theta_mesh_init_from_file(const char* filename) {
     fastObjMesh* m = fast_obj_read(filename);
 
     if(!m) {
         THETA_ERROR("theta_mesh_init_from_file has failed. The reason being, the filename does not exist!\n");
-        return;
+        return NULL;
     }
 
     f32* pos = NULL;
@@ -195,9 +208,25 @@ void theta_mesh_init_from_file(theta_mesh* mesh, const char* filename) {
         THETA_ERROR("theta_mesh_init_from_file has failed. The reason being, Theta does not currently have support for non-triangular mesh types. Make sure in the software that creates the mesh, to select 'triangulate mesh'\n");
     }
 
-    theta_mesh_init(mesh, pos, arrlen(pos), 3, NULL, 0, norms, arrlen(norms), texs, arrlen(texs), face_type);
+    theta_mesh* mesh = theta_mesh_init(pos, arrlen(pos), 3, NULL, 0, norms, arrlen(norms), texs, arrlen(texs), face_type);
 
     arrfree(pos);
     arrfree(norms);
     arrfree(texs);
+
+    return mesh;
+}
+
+void theta_mesh_render(theta_mesh* mesh, struct theta_shader_program* program) {
+    mesh->render(mesh, program);
+}
+
+void theta_mesh_destroy(theta_mesh** mesh) {
+    if(mesh == NULL || *mesh == NULL) {
+        return;
+    }
+
+    (*mesh)->destroy(*mesh);
+    free(*mesh);
+    *mesh = NULL;
 }

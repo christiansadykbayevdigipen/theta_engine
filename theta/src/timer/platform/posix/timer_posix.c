@@ -1,4 +1,8 @@
-#include "timer/timer.h"
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
+#include "timer/timer_internal.h"
 #if defined THETA_PLATFORM_POSIX
 
 #include <malloc.h>
@@ -13,10 +17,11 @@ typedef struct {
 	struct timespec start_time;
 }theta_timer_posix_specifics;
 
-void theta_timer_init(theta_timer* timer) {
-	theta_timer_posix_specifics* self = (theta_timer_posix_specifics*)timer->uninterpreted_data;
-	
+theta_timer* theta_timer_init() {
+	theta_timer* timer = INIT_STRUCT(theta_timer);
 	timer->uninterpreted_data = malloc(sizeof(theta_timer_posix_specifics));
+
+	return timer;
 }
 
 void theta_timer_reset(theta_timer* timer) {
@@ -39,8 +44,14 @@ f64 theta_timer_get_elapsed(theta_timer* timer) {
 	return difference_seconds;
 }
 
-void theta_timer_destroy(theta_timer* timer) {
-	free(timer->uninterpreted_data);
+void theta_timer_destroy(theta_timer** timer) {
+	if(timer == NULL || *timer == NULL) {
+		return;
+	}
+
+	free((*timer)->uninterpreted_data);
+	free(*timer);
+	*timer = NULL;
 }
 
 #endif

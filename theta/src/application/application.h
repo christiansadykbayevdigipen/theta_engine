@@ -1,5 +1,9 @@
 #pragma once
 
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "core.h"
 
 #include "window/window.h"
@@ -37,7 +41,7 @@ typedef struct theta_application{
     theta_application_descriptor descriptor;
     theta_window* window;
     theta_input_system* input;
-    theta_timer timer;
+    theta_timer* timer;
 }theta_application;
 
 /*

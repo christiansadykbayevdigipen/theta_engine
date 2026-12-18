@@ -1,7 +1,11 @@
 #pragma once
 
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "core.h"
-#include "renderer/mesh.h"
+#include "renderer/mesh_internal.h"
 #include "oglcontext.h"
 
 struct theta_shader_program;

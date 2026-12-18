@@ -1,4 +1,8 @@
-#include "timer/timer.h"
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
+#include "timer/timer_internal.h"
 #if defined(THETA_PLATFORM_WIN32)
 
 #include <Windows.h>
@@ -9,9 +13,11 @@ typedef struct {
     LARGE_INTEGER frequency;
 }theta_timer_windows_specifics;
 
-void theta_timer_init(theta_timer* timer) {
+theta_timer* theta_timer_init() {
+    theta_timer* timer = INIT_STRUCT(theta_timer);
     timer->uninterpreted_data = malloc(sizeof(theta_timer_windows_specifics));
-    theta_timer_windows_specifics* self = DATA_CAST(theta_timer_windows_specifics, timer);
+
+    return timer;
 }
 
 void theta_timer_reset(theta_timer* timer) {
@@ -41,8 +47,14 @@ f64 theta_timer_get_elapsed(theta_timer* timer) {
     return 0.1f;
 }
 
-void theta_timer_destroy(theta_timer* timer) {
-    free(timer->uninterpreted_data);
+void theta_timer_destroy(theta_timer** timer) {
+    if(timer == NULL || *timer == NULL) {
+        return;
+    }
+
+    free((*timer)->uninterpreted_data);
+    free(*timer);
+    *timer = NULL;
 }
 
 #endif

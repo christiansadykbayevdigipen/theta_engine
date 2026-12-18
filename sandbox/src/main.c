@@ -1,3 +1,7 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "../../theta/src/theta.h"
 #include "resource/resource.h"
 
@@ -65,8 +69,7 @@ void make_a_bunch_of_thingies(theta_scene* scene) {
         glm_vec3_copy(rot2, trsf2.rotation);
         glm_vec3_copy(sca2, trsf2.scale);
 
-        theta_mesh mesh2;
-        theta_mesh_init_from_file(&mesh2, "res/thing.obj");
+        theta_mesh* mesh2 = theta_mesh_init_from_file("res/thing.obj");
 
         theta_material mat2;
         mat2.lighted = TRUE;
@@ -81,8 +84,7 @@ void make_a_bunch_of_thingies(theta_scene* scene) {
         mat2.roughness_map = theta_texture_initw("res/Rock062_2K-JPG/Rock062_2K-JPG_Roughness.jpg", THETA_TEXTURE_WRAP_TYPE_REPEAT);
         mat2.ao_map = theta_texture_initw("res/Rock062_2K-JPG/Rock062_2K-JPG_AmbientOcclusion.jpg", THETA_TEXTURE_WRAP_TYPE_REPEAT);
 
-        theta_shader_program shader2;
-        theta_shader_program_init_type(&shader2, THETA_SHADER_TYPE_LIGHTING_SHADER_TEXTURED);
+        theta_shader_program* shader2 = theta_shader_program_init_type(THETA_SHADER_TYPE_LIGHTING_SHADER_TEXTURED);
 
         char name[800];
         sprintf(name, "Special%d", i);
@@ -112,8 +114,7 @@ void sb_start(theta_application* app) {
     glm_vec3_copy(rot2, trsf2.rotation);
     glm_vec3_copy(sca2, trsf2.scale);
     
-    theta_mesh mesh2;
-    theta_mesh_init_from_file(&mesh2, "res/thing.obj");
+    theta_mesh* mesh2 = theta_mesh_init_from_file("res/thing.obj");
 
     theta_material mat2;
     mat2.lighted = TRUE;
@@ -128,8 +129,7 @@ void sb_start(theta_application* app) {
     mat2.metallic_map = NULL;
     mat2.metallic = 0.5f;
 
-    theta_shader_program shader2;
-    theta_shader_program_init_type(&shader2, THETA_SHADER_TYPE_LIGHTING_SHADER_TEXTURED);
+    theta_shader_program* shader2 = theta_shader_program_init_type(THETA_SHADER_TYPE_LIGHTING_SHADER_TEXTURED);
 
     theta_game_object obj2;
     theta_game_object_init(&obj2, trsf2, theta_renderable_init(mesh2, mat2, shader2), "Special2");

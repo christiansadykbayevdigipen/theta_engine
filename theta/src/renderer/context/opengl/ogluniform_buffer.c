@@ -1,3 +1,7 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "ogluniform_buffer.h"
 
 #include <malloc.h>
@@ -21,6 +25,7 @@ void theta_uniform_buffer_init_opengl(theta_uniform_buffer* buffer, u64 data_siz
 
     // Function Pointers
     buffer->update_data = &theta_uniform_buffer_update_data_opengl;
+    buffer->destroy = &theta_uniform_buffer_destroy_opengl;
 }
 
 void theta_uniform_buffer_update_data_opengl(theta_uniform_buffer* buffer, void* data) {
@@ -29,4 +34,12 @@ void theta_uniform_buffer_update_data_opengl(theta_uniform_buffer* buffer, void*
     glBindBuffer(GL_UNIFORM_BUFFER, self->id);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, buffer->data_size, data);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
+}
+
+void theta_uniform_buffer_destroy_opengl(theta_uniform_buffer* buffer) {
+    AUTO_SELF(theta_uniform_buffer_opengl_specifics, buffer);
+
+    glDeleteBuffers(1, &self->id);
+    free(buffer->uninterpreted_data);
+    buffer->uninterpreted_data = NULL;
 }

@@ -1,3 +1,7 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "application.h"
 #include "input/input.h"
 #include "timer/timer.h"
@@ -28,7 +32,7 @@ void theta_application_init(theta_application* app, theta_application_descriptor
     app->window->set_fullscreen(app->window, app->descriptor.starts_in_fullscreen);
     app->window->set_cursor_lock(app->window, app->descriptor.cursor_lock);
 
-    theta_timer_init(&app->timer);
+    app->timer = theta_timer_init();
 }
 
 static void _theta_application_update(theta_application* app, f64 elapsed) {
@@ -55,15 +59,15 @@ void theta_application_run(theta_application* app) {
     THETA_PROFILE();
     if(app->descriptor.start != NULL) app->descriptor.start(app);
 
-    theta_timer_reset(&app->timer);
+    theta_timer_reset(app->timer);
 
     f64 t = 0.0;
     const f64 dt = 0.0166; // 60 Ticks per second
 
     f64 accumulator = 0.0;
     while(!app->window->close_requested(app->window)) {
-        f64 frame_time = theta_timer_get_elapsed(&app->timer);
-        theta_timer_reset(&app->timer);
+        f64 frame_time = theta_timer_get_elapsed(app->timer);
+        theta_timer_reset(app->timer);
 
         accumulator += frame_time;
 

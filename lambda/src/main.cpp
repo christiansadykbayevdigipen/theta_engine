@@ -1,3 +1,7 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include <cstring>
 #include <iostream>
 #include "application/application.h"
@@ -38,7 +42,7 @@ struct ObjectDetails
     char AlbedoLocation[STRING_SIZE];
 };
 
-static theta_timer g_LeTimer;
+static theta_timer* g_LeTimer;
 
 void start(theta_application* app) {
     IMGUI_CHECKVERSION();
@@ -89,8 +93,8 @@ void start(theta_application* app) {
 
     theta_scene_give_skybox(scene, skybox);
 
-    theta_timer_init(&g_LeTimer);
-    theta_timer_reset(&g_LeTimer);
+    g_LeTimer = theta_timer_init();
+    theta_timer_reset(g_LeTimer);
 }
 
 void update(theta_application* app, f64 elapsed) {
@@ -163,11 +167,9 @@ void DrawObjectWizard(theta_application* app) {
     if(ImGui::Button("Finish Creation")) {
         theta_scene* scene = theta_scene_manager_get_active_scene();
 
-        theta_mesh mesh;
         theta_material material;
-        theta_shader_program shader;
 
-        theta_mesh_init_from_file(&mesh, details.WavefrontLocation);
+        theta_mesh* mesh = theta_mesh_init_from_file(details.WavefrontLocation);
         material.albedo = theta_texture_init(details.AlbedoLocation);
         material.texture_tiling_x = 1;
         material.texture_tiling_y = 1;
@@ -183,7 +185,7 @@ void DrawObjectWizard(theta_application* app) {
         material.ao_map = NULL;
         material.normal_map = NULL;
 
-        theta_shader_program_init_type(&shader, THETA_SHADER_TYPE_LIGHTING_SHADER_TEXTURED);
+        theta_shader_program* shader = theta_shader_program_init_type(THETA_SHADER_TYPE_LIGHTING_SHADER_TEXTURED);
 
         theta_transform trsf;
         glm_vec3_copy(details.Position, trsf.position);
@@ -271,9 +273,9 @@ void QueryInput(theta_application* app, f64 elapsed) {
 static f64 frameTimeToDisplay = -5.0f;
 
 void DrawProfiler(theta_application* app, f64 frame_time) {
-    if(theta_timer_get_elapsed(&g_LeTimer) > 0.25f) {
+    if(theta_timer_get_elapsed(g_LeTimer) > 0.25f) {
         frameTimeToDisplay = frame_time;
-        theta_timer_reset(&g_LeTimer);
+        theta_timer_reset(g_LeTimer);
     }
 
     ImGui::Begin("Lambda's Profiler");

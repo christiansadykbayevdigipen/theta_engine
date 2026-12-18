@@ -1,3 +1,7 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "renderer.h"
 
 #include <memory.h>
@@ -52,7 +56,7 @@ void theta_renderer_end_frame() {
     for(u32 i = 0; i < length; i++) {
         theta_renderable* renderable = g_renderer.submitted_renderables[0];
 
-        renderable->mesh.render(&renderable->mesh, &renderable->program);
+        theta_mesh_render(renderable->mesh, renderable->program);
         
         arrdel(g_renderer.submitted_renderables, 0);
     }

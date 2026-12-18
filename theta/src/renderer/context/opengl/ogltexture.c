@@ -1,3 +1,7 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "ogltexture.h"
 
 #include <malloc.h>
@@ -73,4 +77,14 @@ theta_texture* theta_texture_initw_opengl(const char* filepath, theta_texture_wr
     stbi_image_free(data); 
 
     return texture;
+}
+
+void theta_texture_destroy_opengl(theta_texture* texture) {
+    THETA_PROFILE();
+
+    theta_texture_opengl_specifics* self = DATA_CAST(theta_texture_opengl_specifics, texture);
+
+    glDeleteTextures(1, &self->texture_id);
+    free(texture->uninterpreted_data);
+    texture->uninterpreted_data = NULL;
 }

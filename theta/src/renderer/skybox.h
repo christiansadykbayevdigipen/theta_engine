@@ -1,13 +1,17 @@
 #pragma once
 
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "core.h"
 #include "mesh.h"
 #include "shader.h"
 #include "material.h"
 
 typedef struct theta_skybox{
-    theta_mesh cubemap_mesh;
-    theta_shader_program program;
+    theta_mesh* cubemap_mesh;
+    theta_shader_program* program;
     void* uninterpreted_data;
     void (*render)(struct theta_skybox* skybox);
     void (*bind_vp)(struct theta_skybox* skybox, mat4 view, mat4 proj);

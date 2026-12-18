@@ -1,3 +1,7 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "scene.h"
 
 #include "renderer/renderer.h"
@@ -65,11 +69,11 @@ void theta_scene_render(theta_scene *scene) {
         theta_game_object_get_model(working_obj, model);
 
         //renderable->program.set_light_position(&renderable->program, scene_light.transform.position);
-        renderable->program.set_mvp(&renderable->program, model, view, scene->bound_camera.projection_matrix);
+        theta_shader_program_set_mvp(renderable->program, model, view, scene->bound_camera.projection_matrix);
 
         if(scene->light_count > 0)
         if(renderable->material.lighted) {
-            renderable->program.set_light(&renderable->program, scene->lights, scene->light_count, scene->bound_camera.transform.position);
+            theta_shader_program_set_light(renderable->program, scene->lights, scene->light_count, scene->bound_camera.transform.position);
         }
 
         theta_renderer_submit(renderable);

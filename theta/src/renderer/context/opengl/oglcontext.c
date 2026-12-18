@@ -1,3 +1,7 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "oglcontext.h"
 
 #include <memory.h>
@@ -8,6 +12,8 @@
 #include "window/platform/shared/shared_window.h"
 #include "oglshader.h"
 #include "ogltexture.h"
+#include "renderer/shader_internal.h"
+#include "renderer/texture_internal.h"
 
 #include <string.h>
 
