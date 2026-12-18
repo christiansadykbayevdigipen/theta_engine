@@ -1,7 +1,11 @@
 #pragma once
 
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "core.h"
-#include "renderer/context/context.h"
+#include "renderer/context/context_internal.h"
 #include "renderer/shader.h"
 
 #define MAX_VAO_LAYOUT 20

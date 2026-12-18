@@ -1,5 +1,9 @@
 #pragma once
 
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "core.h"
 #include "utils/list.h"
 #include <cglm/ivec3.h>
@@ -33,21 +37,12 @@ typedef struct {
 }theta_input_layout;
 
 
-// The input descriptor structure denoting a list of bindings in which they all fall under the same event for input. For example, walking has multiple bindings, for controller, for keyboard, etc. Keyboard would use the A and D keys for example, and joystick would use the left joystick. 
-typedef struct {
-    char tag[MAX_STRING];
-    theta_input_layout layout[MAX_LAYOUTS];
-    u32 layout_count;
-    void (*input_callback)(vec3);
-    s32 status; // Either -1, 0, or 1. Basically, the last direction it headed.
-}theta_input_descriptor;
+/*
+@brief An opaque handle to an input system. Create one with theta_input_system_init and free it with theta_input_system_destroy.
+*/
+typedef struct theta_input_system theta_input_system;
 
-typedef struct theta_input_system{
-    theta_input_descriptor* inputs;
-    vec2 previous_cursor_position;
-}theta_input_system;
-
-// Initializes the theta input system
+// Initializes the theta input system and returns a handle to it.
 THETA_API theta_input_system* theta_input_system_init();
 
 // Binds an input for a particular action.
@@ -66,5 +61,5 @@ THETA_API void theta_input_system_on_cursor(theta_input_system* system, f64 x_po
 // This should be called after all user defined updates have been called and all rendering.
 THETA_API void theta_input_system_after_update(theta_input_system* system);
 
-// Destroys the input system.
-THETA_API void theta_input_system_destroy(theta_input_system* system);
+// Destroys the input system and sets the caller's handle to NULL. Does nothing if system is NULL or points to NULL.
+THETA_API void theta_input_system_destroy(theta_input_system** system);

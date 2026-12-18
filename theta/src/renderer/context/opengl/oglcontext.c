@@ -193,5 +193,5 @@ void theta_rendering_context_destroy_opengl(theta_rendering_context* ctx) {
     THETA_PROFILE();
 
     free(ctx->uninterpreted_data);
-    free(ctx);
+    ctx->uninterpreted_data = NULL;
 }

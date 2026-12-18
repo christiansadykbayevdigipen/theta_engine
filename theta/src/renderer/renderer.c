@@ -10,6 +10,8 @@ This file was refactored with the assistance of generative AI.
 #include "mesh.h"
 #include "renderable.h"
 #include "renderable_internal.h"
+#include "context/context_internal.h"
+#include "window/window_internal.h"
 
 #include "stb_ds.h"
 
@@ -24,7 +26,7 @@ void theta_renderer_init(theta_window* window) {
 }
 
 void theta_renderer_begin_frame() {
-    g_renderer.context->clear(g_renderer.context);
+    theta_rendering_context_clear(g_renderer.context);
 }
 
 void theta_renderer_submit(struct theta_renderable* renderable) {
@@ -62,7 +64,7 @@ void theta_renderer_end_frame() {
         arrdel(g_renderer.submitted_renderables, 0);
     }
 
-    g_renderer.context->swap(g_renderer.context);
+    theta_rendering_context_swap(g_renderer.context);
 }
 
 theta_rendering_context* theta_renderer_get_context() {

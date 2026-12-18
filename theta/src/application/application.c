@@ -27,10 +27,10 @@ void theta_application_init(theta_application* app, theta_application_descriptor
 
     app->input = theta_input_system_init();
 
-    app->window->create_input_callbacks(app->window, app->input);
+    theta_window_create_input_callbacks(app->window, app->input);
 
-    app->window->set_fullscreen(app->window, app->descriptor.starts_in_fullscreen);
-    app->window->set_cursor_lock(app->window, app->descriptor.cursor_lock);
+    theta_window_set_fullscreen(app->window, app->descriptor.starts_in_fullscreen);
+    theta_window_set_cursor_lock(app->window, app->descriptor.cursor_lock);
 
     app->timer = theta_timer_init();
 }
@@ -42,7 +42,7 @@ static void _theta_application_update(theta_application* app, f64 elapsed) {
         theta_scene_update(scene);
     }
     
-    app->window->update(app->window);
+    theta_window_update(app->window);
 }
 
 static void _theta_application_render(theta_application* app, f64 frame_time) {
@@ -65,7 +65,7 @@ void theta_application_run(theta_application* app) {
     const f64 dt = 0.0166; // 60 Ticks per second
 
     f64 accumulator = 0.0;
-    while(!app->window->close_requested(app->window)) {
+    while(!theta_window_close_requested(app->window)) {
         f64 frame_time = theta_timer_get_elapsed(app->timer);
         theta_timer_reset(app->timer);
 
@@ -88,29 +88,29 @@ void theta_application_run(theta_application* app) {
 }
 
 void theta_application_set_viewport(theta_application* app, u32 x_location, u32 y_location, u32 width, u32 height) {
-    app->window->set_context_viewport(app->window, x_location, y_location, width, height);
+    theta_window_set_context_viewport(app->window, x_location, y_location, width, height);
 }
 
 u32 theta_application_get_window_current_width(theta_application* app) {
     u32 width, height;
-    app->window->get_current_size(app->window, &width, &height);
+    theta_window_get_current_size(app->window, &width, &height);
     return width;
 }
 
 u32 theta_application_get_window_current_height(theta_application* app) {
     u32 width, height;
-    app->window->get_current_size(app->window, &width, &height);
+    theta_window_get_current_size(app->window, &width, &height);
     return height;
 }
 
 void theta_application_destruct(theta_application* app) {
     if(app->descriptor.terminate != NULL) app->descriptor.terminate(app);
     
-    app->window->destroy(app->window);
+    theta_window_destroy(&app->window);
 
     theta_renderer_destroy();
 
-    theta_input_system_destroy(app->input);
+    theta_input_system_destroy(&app->input);
 
     theta_scene_manager_destroy();
 

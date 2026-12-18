@@ -1,3 +1,7 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "shared_window.h"
 
 #include "GLFW/glfw3.h"
@@ -26,7 +30,7 @@ static void _theta_window_shared_cursor_callback(GLFWwindow* window, double xPos
 static void _theta_window_shared_resize_callback(GLFWwindow* window, int width, int height) {
     theta_rendering_context* rendering_context = ((theta_window*)glfwGetWindowUserPointer(window))->context;
     
-    rendering_context->resize(rendering_context, 0, 0, width, height);
+    theta_rendering_context_resize(rendering_context, 0, 0, width, height);
 }
 
 int test();
@@ -108,8 +112,9 @@ void theta_window_destroy_shared_window(theta_window* window) {
     //glfwDestroyWindow(DATA_CAST(theta_shared_window_specifics, window)->window_handle);
     //glfwTerminate();
     
-    window->context->destroy(window->context);
+    theta_rendering_context_destroy(&window->context);
     free(window->uninterpreted_data);
+    window->uninterpreted_data = NULL;
 }
 
 u32 theta_shared_window_get_proc_address(theta_window* window) {
@@ -178,5 +183,5 @@ void theta_window_get_current_size_shared_window(theta_window* window, u32* widt
 }
 
 void theta_window_set_context_viewport_shared_window(theta_window* window, u32 x_location, u32 y_location, u32 width, u32 height) {
-    window->context->resize(window->context, x_location, y_location, width, height);
+    theta_rendering_context_resize(window->context, x_location, y_location, width, height);
 }

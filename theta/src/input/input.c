@@ -1,4 +1,9 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "input.h"
+#include "input_internal.h"
 
 #include <memory.h>
 #include <malloc.h>
@@ -148,7 +153,13 @@ void theta_input_system_after_update(theta_input_system* system) {
     }
 }
 
-void theta_input_system_destroy(theta_input_system* system) {
+void theta_input_system_destroy(theta_input_system** system) {
     THETA_PROFILE();
-    free(system);
+
+    if(system == NULL || *system == NULL) {
+        return;
+    }
+
+    free(*system);
+    *system = NULL;
 }

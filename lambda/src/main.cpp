@@ -54,7 +54,7 @@ void start(theta_application* app) {
 
     ImGui::StyleColorsDark();
 
-    void* handlea = (void*)app->window->get_window_handle(app->window);
+    void* handlea = theta_window_get_window_handle(app->window);
     GLFWwindow* handle = static_cast<GLFWwindow*>(handlea);
 
     ImGui_ImplGlfw_InitForOpenGL(handle, TRUE);

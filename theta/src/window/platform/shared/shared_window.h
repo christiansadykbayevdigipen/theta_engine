@@ -1,7 +1,11 @@
 #pragma once
 
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "core.h"
-#include "window/window.h"
+#include "window/window_internal.h"
 
 #if defined(THETA_PLATFORM_SHARED)
 #include <GLFW/glfw3.h>

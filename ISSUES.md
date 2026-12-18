@@ -25,34 +25,37 @@ opaque-handles refactor and may drift.
    (theta/src/object/scene_manager.c:21) It calls `free` on the active scene
    instead of `theta_scene_destroy`, so the scene's camera, game objects and
    game object array leak at shutdown.
+5. **`theta_input_system_destroy` leaks the input bindings.**
+   (theta/src/input/input.c) It frees the input system but never calls
+   `arrfree` on its `inputs` array.
 
 ## Crashes and wrong behavior
 
-5. **`theta_shader_program_give_uniform_buffer` crashes.** The `give_uniform_buffer`
+6. **`theta_shader_program_give_uniform_buffer` crashes.** The `give_uniform_buffer`
    function pointer is never assigned in `theta_shader_program_init_opengl`, so
    calling it jumps through a NULL pointer. Even once assigned,
    `theta_shader_program_give_uniform_buffer_opengl`
    (theta/src/renderer/context/opengl/oglshader.c:361) never increments
    `ubo_count`, so every buffer overwrites slot 0.
-6. **Shader library copies share one OpenGL program.**
+7. **Shader library copies share one OpenGL program.**
    `theta_shader_library_copy` (theta/src/renderer/shader_library.c:44) makes a
    shallow copy. Destroying any copy calls `glDeleteProgram` on the shared
    program, which breaks the original and every other copy.
-7. **Texture and shader loading keep going after a missing file.**
+8. **Texture and shader loading keep going after a missing file.**
    - theta/src/renderer/context/opengl/ogltexture.c:33 logs an error, then
      uploads a NULL image to OpenGL.
    - theta/src/renderer/context/opengl/oglshader.c:129 logs an error, then
      calls `fgetc` on a NULL `FILE*` (line 134), which crashes.
-8. **`theta_scene_get_game_object` accepts one index too many.**
+9. **`theta_scene_get_game_object` accepts one index too many.**
    (theta/src/object/scene.c:94) It checks `index > arrlen(...)` instead of
    `>=`, so asking for index == count reads past the end of the array.
-9. **Removing a game object that isn't in the scene corrupts memory.**
+10. **Removing a game object that isn't in the scene corrupts memory.**
    `theta_scene_get_index_by_game_object` returns `-1` (as a `u32`) when the
    object isn't found, and `theta_scene_remove_game_object` uses that as an
    index without checking.
 
 ## Dead code and leftovers
 
-10. **Unreachable `return 0.1f;`** in theta/src/timer/platform/win32/timer_win32.c:47.
-11. **Stale `.gitignore` entry.** `/glfw_build/` (line 1) is no longer produced
+11. **Unreachable `return 0.1f;`** in theta/src/timer/platform/win32/timer_win32.c:47.
+12. **Stale `.gitignore` entry.** `/glfw_build/` (line 1) is no longer produced
    since GLFW builds through CMake.
