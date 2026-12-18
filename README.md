@@ -17,3 +17,12 @@
  1. Go into the root directory of this project.
  2. Run ./build_glfw.bat or ./build_glfw.sh depending on whether you are on Windows or Linux.
  3. Go to the higher directory than this, and run cmake -S this_folder -B wherever_you_want_the_build_directory and -G whatever kind of cmake build you want to make. If you are on windows, I would recommend making a MSVC solution.
+
+# AI agent skills
+ This repo has a skill for AI coding agents at .claude/skills/theta-engine/SKILL.md. Claude Code reads it from there. Antigravity and Codex read it through a symlink at .agents/skills/theta-engine, which points to the same folder, so there is only one file to edit.
+
+ On Windows, git only creates real symlinks if Developer Mode is turned on, or if you clone with symlinks enabled:
+
+    git clone -c core.symlinks=true <repo-url>
+
+ Otherwise the symlink is checked out as a small text file containing the path, and Antigravity and Codex will not see the skill. Claude Code is not affected. To fix an existing clone, turn on Developer Mode, then run git config core.symlinks true and git checkout -- .agents

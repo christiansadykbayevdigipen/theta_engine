@@ -27,8 +27,14 @@ code waits for one of four code words:
 | **refactor it** | Restructuring the code that was discussed. |
 | **comment it** | Writing comments for the user's code that was named (no code changes). |
 
-Any other file (build scripts, CMake, assets, docs) changes only when the user
-explicitly tells you to change it.
+Any other file (assets, docs) changes only when the user explicitly tells you
+to change it.
+
+**What counts as code:** any file that isn't completely plain text or
+markdown. That includes CMake files, build scripts, shaders, and config files
+such as `.vscode/*.json` and `.gitmodules`. They need a code word, and the AI
+notice rules below apply to them, using each format's own comment syntax
+(e.g. `#` in CMake).
 
 Until the code word comes:
 
@@ -44,6 +50,17 @@ Until the code word comes:
 When the code word comes, do what was agreed, for that word only, and nothing
 extra. "fix it" doesn't permit refactoring; "build it" doesn't permit fixes
 on the side.
+
+## Committing: always on a branch
+
+- When the user says to commit, never commit directly on `master`. Create a
+  new branch with a descriptive name, commit there, and say which branch the
+  commit is on.
+- Merge into `master` only when the user says to. Offer, then wait.
+- Never push unless the user asks.
+
+Branches keep `master` clean and make AI-made changes easy to review or throw
+away.
 
 ## Marking AI-written code
 
