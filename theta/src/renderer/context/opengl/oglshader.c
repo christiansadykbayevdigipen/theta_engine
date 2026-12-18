@@ -186,6 +186,10 @@ void theta_shader_program_destroy_opengl(theta_shader_program* program) {
     THETA_PROFILE();
     
     glDeleteProgram(DATA_CAST(theta_shader_program_opengl_specifics, program)->programID);
+
+    /* Fixed with the assistance of generative AI: free the backend data, which used to leak. */
+    free(program->uninterpreted_data);
+    program->uninterpreted_data = NULL;
 }
 
 void theta_shader_program_bind_uniform1f_opengl(theta_shader_program* program, const char* name, f32 data) {

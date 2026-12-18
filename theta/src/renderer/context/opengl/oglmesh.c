@@ -88,4 +88,8 @@ void theta_mesh_destroy_opengl(theta_mesh* mesh) {
     theta_rendering_context* ctx = theta_renderer_get_context();
     theta_mesh_opengl_specifics* self = DATA_CAST(theta_mesh_opengl_specifics, mesh);
     theta_rendering_context_vao_destroy(ctx, &self->vao);
+
+    /* Fixed with the assistance of generative AI: free the backend data, which used to leak. */
+    free(mesh->uninterpreted_data);
+    mesh->uninterpreted_data = NULL;
 }

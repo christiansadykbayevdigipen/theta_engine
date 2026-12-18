@@ -6,28 +6,25 @@ opaque-handles refactor and may drift.
 
 ## Memory leaks
 
-1. **OpenGL mesh, shader and skybox destroys leak their backend data.**
-   `theta_mesh_destroy_opengl` (theta/src/renderer/context/opengl/oglmesh.c:85),
-   `theta_shader_program_destroy_opengl`
-   (theta/src/renderer/context/opengl/oglshader.c:185) and
-   `theta_skybox_destroy_opengl` (theta/src/renderer/context/opengl/oglskybox.c)
-   free the GPU objects but never free `uninterpreted_data`. The texture and
-   uniform buffer destroys do free it.
-2. **Nothing destroys textures or the skybox.** Materials don't own their
+1. **Nothing destroys textures or the skybox.** Materials don't own their
    textures and nothing calls `theta_texture_destroy`. The renderer keeps the
    bound skybox but never calls `theta_skybox_destroy`.
-3. **Destroying a game object doesn't destroy its components.**
+2. **Destroying a game object doesn't destroy its components.**
    `theta_game_object_destroy` (theta/src/object/object.c) only frees the game
    object, although its comment says it destroys all components. Its
    renderable (with mesh, material and shader) leaks whenever a game object is
    removed from a scene or the scene is destroyed.
-4. **`theta_scene_manager_destroy` frees the scene without destroying it.**
+3. **`theta_scene_manager_destroy` frees the scene without destroying it.**
    (theta/src/object/scene_manager.c:21) It calls `free` on the active scene
    instead of `theta_scene_destroy`, so the scene's camera, game objects and
    game object array leak at shutdown.
-5. **`theta_input_system_destroy` leaks the input bindings.**
+4. **`theta_input_system_destroy` leaks the input bindings.**
    (theta/src/input/input.c) It frees the input system but never calls
    `arrfree` on its `inputs` array.
+5. **Mesh destroy never deletes its index buffer on the GPU.**
+   `theta_mesh_destroy_opengl` (theta/src/renderer/context/opengl/oglmesh.c)
+   deletes the vertex array but not the index buffer created when the mesh
+   has indices (`uses_ibo`), so every indexed mesh leaks a GPU buffer.
 
 ## Crashes and wrong behavior
 
@@ -39,8 +36,10 @@ opaque-handles refactor and may drift.
    `ubo_count`, so every buffer overwrites slot 0.
 7. **Shader library copies share one OpenGL program.**
    `theta_shader_library_copy` (theta/src/renderer/shader_library.c:44) makes a
-   shallow copy. Destroying any copy calls `glDeleteProgram` on the shared
-   program, which breaks the original and every other copy.
+   shallow copy that shares the original's backend data. Destroying a copy
+   deletes the shared OpenGL program, and frees the shared backend data, so
+   destroying two copies crashes with a double free. The shader library is an
+   unfinished feature that nothing uses yet.
 8. **Texture and shader loading keep going after a missing file.**
    - theta/src/renderer/context/opengl/ogltexture.c:33 logs an error, then
      uploads a NULL image to OpenGL.

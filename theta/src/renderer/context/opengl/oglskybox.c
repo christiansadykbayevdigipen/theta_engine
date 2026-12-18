@@ -137,4 +137,8 @@ void theta_skybox_destroy_opengl(theta_skybox* skybox) {
     theta_shader_program_destroy(&skybox->program);
     theta_mesh_destroy(&skybox->cubemap_mesh);
     glDeleteTextures(1, &self->texture_id);
+
+    /* Fixed with the assistance of generative AI: free the backend data, which used to leak. */
+    free(skybox->uninterpreted_data);
+    skybox->uninterpreted_data = NULL;
 }
