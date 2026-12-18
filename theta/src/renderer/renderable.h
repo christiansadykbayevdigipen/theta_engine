@@ -11,13 +11,9 @@ This file was refactored with the assistance of generative AI.
 #include "texture.h"
 
 /*
-@brief The full renderer attached to an object. 
+@brief An opaque handle to a renderable, the full renderer attached to an object. Create one with theta_renderable_init and free it with theta_renderable_destroy.
 */
-typedef struct theta_renderable {
-    theta_mesh* mesh;
-    theta_shader_program* program;
-    theta_material material;
-}theta_renderable;
+typedef struct theta_renderable theta_renderable;
 
 // /*
 // @brief Initializes a quad renderable.
@@ -34,7 +30,17 @@ typedef struct theta_renderable {
 // // Currently unimplemented.
 // THETA_API theta_renderable* theta_renderable_init(const char* mesh_location, const char* texture_filepath, theta_texture_wrap_type wrap_type);
 
-// Creates a renderable. The renderable takes ownership of the mesh and shader program, and destroys them in theta_renderable_destroy.
-THETA_API theta_renderable* theta_renderable_init(theta_mesh* mesh, theta_material material, theta_shader_program* shader_program);
+/*
+@brief Creates a renderable and binds the material to the shader program.
+@param mesh The shape to draw.
+@param material The material to draw the mesh with.
+@param shader_program The shader program to draw the mesh with.
+@return A handle to the new renderable. It takes ownership of the mesh, material and shader program, and destroys them in theta_renderable_destroy.
+*/
+THETA_API theta_renderable* theta_renderable_init(theta_mesh* mesh, theta_material* material, theta_shader_program* shader_program);
 
-THETA_API void theta_renderable_destroy(theta_renderable* renderable);
+/*
+@brief Frees a renderable along with its mesh, material and shader program, and sets the caller's handle to NULL.
+@param renderable A pointer to the renderable handle to destroy. Does nothing if it is NULL or points to NULL.
+*/
+THETA_API void theta_renderable_destroy(theta_renderable** renderable);

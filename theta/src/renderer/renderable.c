@@ -4,6 +4,8 @@ This file was refactored with the assistance of generative AI.
 
 #include "renderable.h"
 
+#include "renderable_internal.h"
+
 #include <memory.h>
 #include <malloc.h>
 
@@ -193,7 +195,7 @@ static const char* g_obj_dir = "res/";
 //     return renderable;
 // }
 
-theta_renderable* theta_renderable_init(theta_mesh* mesh, theta_material material, theta_shader_program* shader_program) {
+theta_renderable* theta_renderable_init(theta_mesh* mesh, theta_material* material, theta_shader_program* shader_program) {
     THETA_PROFILE();
 
     theta_renderable* renderable = INIT_STRUCT(theta_renderable);
@@ -202,14 +204,22 @@ theta_renderable* theta_renderable_init(theta_mesh* mesh, theta_material materia
     renderable->mesh = mesh;
     renderable->program = shader_program;
 
-    theta_material_bind_to_shader(&renderable->material, renderable->program);
+    theta_material_bind_to_shader(renderable->material, renderable->program);
 
     return renderable;
 }
 
-void theta_renderable_destroy(theta_renderable* renderable) {
+void theta_renderable_destroy(theta_renderable** renderable) {
     THETA_PROFILE();
 
-    theta_mesh_destroy(&renderable->mesh);
-    theta_shader_program_destroy(&renderable->program);
+    if(renderable == NULL || *renderable == NULL) {
+        return;
+    }
+
+    theta_mesh_destroy(&(*renderable)->mesh);
+    theta_shader_program_destroy(&(*renderable)->program);
+    theta_material_destroy(&(*renderable)->material);
+
+    free(*renderable);
+    *renderable = NULL;
 }

@@ -1,5 +1,9 @@
 #pragma once
 
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "core.h"
 #include "object.h"
 #include "camera.h"
@@ -44,7 +48,7 @@ THETA_API void theta_scene_remove_game_object_by_index(theta_scene* scene, u32 i
 THETA_API void theta_scene_add_light(theta_scene* scene, theta_light light);
 
 // Adds a skybox to a particular scene.
-THETA_API void theta_scene_give_skybox(theta_scene* scene, theta_skybox skybox);
+THETA_API void theta_scene_give_skybox(theta_scene* scene, theta_skybox* skybox);
 
 // Updates all game objects and behaviours associated with each game object
 THETA_API void theta_scene_update(theta_scene* scene);

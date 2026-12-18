@@ -1,6 +1,10 @@
 #pragma once
 
-#include "renderer/skybox.h"
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
+#include "renderer/skybox_internal.h"
 #include "oglshader.h"
 
 typedef struct {

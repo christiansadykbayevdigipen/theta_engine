@@ -87,9 +87,7 @@ void start(theta_application* app) {
     //      "res/lightblue/back.png",
     //  };
 
-    theta_skybox skybox;
-
-    theta_skybox_init(&skybox, texture_locations);
+    theta_skybox* skybox = theta_skybox_init(texture_locations);
 
     theta_scene_give_skybox(scene, skybox);
 
@@ -167,7 +165,7 @@ void DrawObjectWizard(theta_application* app) {
     if(ImGui::Button("Finish Creation")) {
         theta_scene* scene = theta_scene_manager_get_active_scene();
 
-        theta_material material;
+        theta_material_descriptor material;
 
         theta_mesh* mesh = theta_mesh_init_from_file(details.WavefrontLocation);
         material.albedo = theta_texture_init(details.AlbedoLocation);
@@ -192,7 +190,7 @@ void DrawObjectWizard(theta_application* app) {
         glm_vec3_copy(details.Rotation, trsf.rotation);
         glm_vec3_copy(details.Scale, trsf.scale);
 
-        theta_renderable* renderable = theta_renderable_init(mesh, material, shader);
+        theta_renderable* renderable = theta_renderable_init(mesh, theta_material_init(material), shader);
 
         theta_game_object wip;
         theta_game_object_init(&wip, trsf, renderable, details.ObjectName);

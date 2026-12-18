@@ -71,7 +71,7 @@ void make_a_bunch_of_thingies(theta_scene* scene) {
 
         theta_mesh* mesh2 = theta_mesh_init_from_file("res/thing.obj");
 
-        theta_material mat2;
+        theta_material_descriptor mat2;
         mat2.lighted = TRUE;
         mat2.uses_color = FALSE;
         mat2.is_skybox = FALSE;
@@ -90,7 +90,7 @@ void make_a_bunch_of_thingies(theta_scene* scene) {
         sprintf(name, "Special%d", i);
 
         theta_game_object obj2;
-        theta_game_object_init(&obj2, trsf2, theta_renderable_init(mesh2, mat2, shader2), name);
+        theta_game_object_init(&obj2, trsf2, theta_renderable_init(mesh2, theta_material_init(mat2), shader2), name);
 
         theta_scene_add_game_object(scene, obj2);
     }
@@ -116,7 +116,7 @@ void sb_start(theta_application* app) {
     
     theta_mesh* mesh2 = theta_mesh_init_from_file("res/thing.obj");
 
-    theta_material mat2;
+    theta_material_descriptor mat2;
     mat2.lighted = TRUE;
     mat2.uses_color = FALSE;
     mat2.is_skybox = FALSE;
@@ -132,7 +132,7 @@ void sb_start(theta_application* app) {
     theta_shader_program* shader2 = theta_shader_program_init_type(THETA_SHADER_TYPE_LIGHTING_SHADER_TEXTURED);
 
     theta_game_object obj2;
-    theta_game_object_init(&obj2, trsf2, theta_renderable_init(mesh2, mat2, shader2), "Special2");
+    theta_game_object_init(&obj2, trsf2, theta_renderable_init(mesh2, theta_material_init(mat2), shader2), "Special2");
 
     theta_scene_add_game_object(scene, obj2);
 
@@ -207,8 +207,7 @@ void sb_start(theta_application* app) {
          "res/lightblue/back.png",
      };
 
-    theta_skybox skybox;
-    theta_skybox_init(&skybox, texture_locations);
+    theta_skybox* skybox = theta_skybox_init(texture_locations);
 
     theta_scene_give_skybox(scene, skybox);
 

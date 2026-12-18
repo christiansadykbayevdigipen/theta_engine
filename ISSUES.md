@@ -6,15 +6,16 @@ opaque-handles refactor and may drift.
 
 ## Memory leaks
 
-1. **OpenGL mesh and shader destroys leak their backend data.**
-   `theta_mesh_destroy_opengl` (theta/src/renderer/context/opengl/oglmesh.c:85)
-   and `theta_shader_program_destroy_opengl`
-   (theta/src/renderer/context/opengl/oglshader.c:185) free the GPU objects but
-   never free `uninterpreted_data`. The texture and uniform buffer destroys do
-   free it.
-2. **`theta_renderable_destroy` never frees the renderable itself.**
-   (theta/src/renderer/renderable.c:210) It destroys the mesh and shader, but
-   the struct from `theta_renderable_init` is never freed.
+1. **OpenGL mesh, shader and skybox destroys leak their backend data.**
+   `theta_mesh_destroy_opengl` (theta/src/renderer/context/opengl/oglmesh.c:85),
+   `theta_shader_program_destroy_opengl`
+   (theta/src/renderer/context/opengl/oglshader.c:185) and
+   `theta_skybox_destroy_opengl` (theta/src/renderer/context/opengl/oglskybox.c)
+   free the GPU objects but never free `uninterpreted_data`. The texture and
+   uniform buffer destroys do free it.
+2. **Nothing destroys textures or the skybox.** Materials don't own their
+   textures and nothing calls `theta_texture_destroy`. The renderer keeps the
+   bound skybox but never calls `theta_skybox_destroy`.
 
 ## Crashes and wrong behavior
 

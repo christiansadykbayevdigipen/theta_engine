@@ -1,5 +1,9 @@
 #pragma once
 
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "core.h"
 #include "context/context.h"
 #include "utils/list.h"
@@ -17,7 +21,7 @@ typedef struct {
     theta_window* window;
     theta_rendering_context* context;
     theta_renderable** submitted_renderables;
-    theta_skybox skybox;
+    theta_skybox* skybox;
     BOOL is_skybox_bound;
 }theta_renderer;
 
@@ -37,7 +41,7 @@ THETA_API void theta_renderer_begin_frame();
 */
 THETA_API void theta_renderer_submit(struct theta_renderable* renderable);
 
-THETA_API void theta_renderer_bind_skybox(theta_skybox skybox);
+THETA_API void theta_renderer_bind_skybox(theta_skybox* skybox);
 
 THETA_API BOOL theta_renderer_get_skybox(theta_skybox** skybox);
 

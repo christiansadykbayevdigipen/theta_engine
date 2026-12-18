@@ -11,7 +11,7 @@ This file was refactored with the assistance of generative AI.
 #include <glad/glad.h>
 #include <math.h>
 
-#include "renderer/material.h"
+#include "renderer/material_internal.h"
 
 #include "renderer/shader_internal.h"
 #include "renderer/texture.h"
@@ -277,25 +277,25 @@ void theta_shader_program_give_material_opengl(theta_shader_program* program, st
     
     /*Fill out the color information of the shader*/
     theta_shader_program_bind_uniform1i_opengl(program, "theta_UsesAlbedoMap", FALSE);
-    if(material->albedo != NULL) {
+    if(material->descriptor.albedo != NULL) {
         theta_shader_program_bind_uniform1i_opengl(program, "theta_UsesAlbedoMap", TRUE);
         theta_shader_program_bind_uniform1i_opengl(program, "theta_Albedo", program->bound_textures_length);
-        program->bound_textures[program->bound_textures_length] = material->albedo;
+        program->bound_textures[program->bound_textures_length] = material->descriptor.albedo;
         
         program->bound_textures_length++;
     }
 
 
-    if(material->uses_color) {
-        //vec4 color = {material->color[0], material->color[1], material->color[2], 1.0f};
-        theta_shader_program_bind_uniform3f_opengl(program, "theta_AlbedoColor", material->color);
+    if(material->descriptor.uses_color) {
+        //vec4 color = {material->descriptor.color[0], material->descriptor.color[1], material->descriptor.color[2], 1.0f};
+        theta_shader_program_bind_uniform3f_opengl(program, "theta_AlbedoColor", material->descriptor.color);
     }
 
     // If the material has lighting properties attached to it, fill out the lighting properties.
-    if(material->lighted) {
-        theta_shader_program_bind_uniform1f_opengl(program, "theta_MetallicScalar", material->metallic);
-        theta_shader_program_bind_uniform1f_opengl(program, "theta_RoughnessScalar", material->roughness);
-        theta_shader_program_bind_uniform1f_opengl(program, "theta_AmbientOcclusionScalar", material->ao);
+    if(material->descriptor.lighted) {
+        theta_shader_program_bind_uniform1f_opengl(program, "theta_MetallicScalar", material->descriptor.metallic);
+        theta_shader_program_bind_uniform1f_opengl(program, "theta_RoughnessScalar", material->descriptor.roughness);
+        theta_shader_program_bind_uniform1f_opengl(program, "theta_AmbientOcclusionScalar", material->descriptor.ao);
         
         
         theta_shader_program_bind_uniform1i_opengl(program, "theta_UsesMetallicMap", FALSE);
@@ -303,38 +303,38 @@ void theta_shader_program_give_material_opengl(theta_shader_program* program, st
         theta_shader_program_bind_uniform1i_opengl(program, "theta_UsesRoughnessMap", FALSE);
         theta_shader_program_bind_uniform1i_opengl(program, "theta_UsesAmbientOcclusionMap", FALSE);
 
-        if(material->metallic_map != NULL) {
+        if(material->descriptor.metallic_map != NULL) {
             theta_shader_program_bind_uniform1i_opengl(program, "theta_UsesMetallicMap", TRUE);
             theta_shader_program_bind_uniform1i_opengl(program, "theta_Metallic", program->bound_textures_length);
-            program->bound_textures[program->bound_textures_length] = material->metallic_map;
+            program->bound_textures[program->bound_textures_length] = material->descriptor.metallic_map;
             program->bound_textures_length++;
         }
 
-        if(material->normal_map != NULL) {
+        if(material->descriptor.normal_map != NULL) {
             theta_shader_program_bind_uniform1i_opengl(program, "theta_UsesNormalMap", TRUE);
             theta_shader_program_bind_uniform1i_opengl(program, "theta_Normal", program->bound_textures_length);
-            program->bound_textures[program->bound_textures_length] = material->normal_map;
+            program->bound_textures[program->bound_textures_length] = material->descriptor.normal_map;
             program->bound_textures_length++;
         }
 
-        if(material->roughness_map != NULL) {
+        if(material->descriptor.roughness_map != NULL) {
             theta_shader_program_bind_uniform1i_opengl(program, "theta_UsesRoughnessMap", TRUE);
             theta_shader_program_bind_uniform1i_opengl(program, "theta_Roughness", program->bound_textures_length);
-            program->bound_textures[program->bound_textures_length] = material->roughness_map;
+            program->bound_textures[program->bound_textures_length] = material->descriptor.roughness_map;
             program->bound_textures_length++;
         }
 
-        if(material->ao_map != NULL) {
+        if(material->descriptor.ao_map != NULL) {
             theta_shader_program_bind_uniform1i_opengl(program, "theta_UsesAmbientOcclusionMap", TRUE);
             theta_shader_program_bind_uniform1i_opengl(program, "theta_AmbientOcclusion", program->bound_textures_length);
-            program->bound_textures[program->bound_textures_length] = material->ao_map;
+            program->bound_textures[program->bound_textures_length] = material->descriptor.ao_map;
             program->bound_textures_length++;
         }
     }
 
     // Texture tiling
-    theta_shader_program_bind_uniform1f_opengl(program, "xTiling", material->texture_tiling_x);
-    theta_shader_program_bind_uniform1f_opengl(program, "yTiling", material->texture_tiling_y);
+    theta_shader_program_bind_uniform1f_opengl(program, "xTiling", material->descriptor.texture_tiling_x);
+    theta_shader_program_bind_uniform1f_opengl(program, "yTiling", material->descriptor.texture_tiling_y);
 }
 
 void theta_shader_program_set_light_opengl(theta_shader_program* program, theta_light* lights, u32 light_count, vec3 viewing_position) {
