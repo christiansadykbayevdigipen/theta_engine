@@ -1,11 +1,20 @@
+/*
+This file was refactored with the assistance of generative AI.
+*/
+
 #include "resource.h"
+#include "resource_internal.h"
+
+#include <malloc.h>
 
 #include <stdio.h>
 #include <string.h>
 
 #include "stb_ds.h"
 
-void theta_resource_init(theta_resource* resource, const char* filename, theta_resource_type resource_type) {
+theta_resource* theta_resource_init(const char* filename, theta_resource_type resource_type) {
+    theta_resource* resource = INIT_STRUCT(theta_resource);
+
     resource->data = NULL;
     resource->length = 0;
     resource->resource_type = resource_type;
@@ -27,8 +36,28 @@ void theta_resource_init(theta_resource* resource, const char* filename, theta_r
     resource->length = arrlen(resource->data);
 
     fclose(file_handle);
+
+    return resource;
 }
 
-void theta_resource_destroy(theta_resource* resource) {
-    arrfree(resource->data);
+u8* theta_resource_get_data(theta_resource* resource) {
+    return resource->data;
+}
+
+u32 theta_resource_get_length(theta_resource* resource) {
+    return resource->length;
+}
+
+theta_resource_type theta_resource_get_type(theta_resource* resource) {
+    return resource->resource_type;
+}
+
+void theta_resource_destroy(theta_resource** resource) {
+    if(resource == NULL || *resource == NULL) {
+        return;
+    }
+
+    arrfree((*resource)->data);
+    free(*resource);
+    *resource = NULL;
 }

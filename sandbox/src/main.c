@@ -10,7 +10,7 @@ This file was refactored with the assistance of generative AI.
 #include <math.h>
 #include <stdlib.h>
 
-theta_application sandbox;
+theta_application* sandbox;
 
 #define PLAYER_WALKING_SPEED 5.0f
 #define CAMERA_ROT_SPEED 5.0f
@@ -142,49 +142,49 @@ void sb_start(theta_application* app) {
     layout.input_layout = INIT_STRUCT(theta_input_layout_keyboard);
     ((theta_input_layout_keyboard*)layout.input_layout)->positive = THETA_KEY_CODE_W;
     ((theta_input_layout_keyboard*)layout.input_layout)->negative = THETA_KEY_CODE_S;
-    theta_input_system_bind_input(sandbox.input, "Walk", layout, &on_walk);
+    theta_input_system_bind_input(theta_application_get_input(sandbox), "Walk", layout, &on_walk);
 
     theta_input_layout new_layout;
     new_layout.type = THETA_INPUT_LAYOUT_TYPE_KEYBOARD;
     new_layout.input_layout = INIT_STRUCT(theta_input_layout_keyboard);
     ((theta_input_layout_keyboard*)new_layout.input_layout)->positive = THETA_KEY_CODE_D;
     ((theta_input_layout_keyboard*)new_layout.input_layout)->negative = THETA_KEY_CODE_A;
-    theta_input_system_bind_input(sandbox.input, "RotateCam", new_layout, &rotate_cam);
+    theta_input_system_bind_input(theta_application_get_input(sandbox), "RotateCam", new_layout, &rotate_cam);
 
     theta_input_layout up_n_down;
     up_n_down.type = THETA_INPUT_LAYOUT_TYPE_KEYBOARD;
     up_n_down.input_layout = INIT_STRUCT(theta_input_layout_keyboard);
     ((theta_input_layout_keyboard*)up_n_down.input_layout)->positive = THETA_KEY_CODE_Q;
     ((theta_input_layout_keyboard*)up_n_down.input_layout)->negative = THETA_KEY_CODE_E;
-    theta_input_system_bind_input(sandbox.input, "UpNDown", up_n_down, &up_and_down);
+    theta_input_system_bind_input(theta_application_get_input(sandbox), "UpNDown", up_n_down, &up_and_down);
 
     theta_input_layout look_vertically;
     look_vertically.type = THETA_INPUT_LAYOUT_TYPE_KEYBOARD;
     look_vertically.input_layout = INIT_STRUCT(theta_input_layout_keyboard);
     ((theta_input_layout_keyboard*)look_vertically.input_layout)->positive = THETA_KEY_CODE_Z;
     ((theta_input_layout_keyboard*)look_vertically.input_layout)->negative = THETA_KEY_CODE_C;
-    theta_input_system_bind_input(sandbox.input, "LookVertically", look_vertically, &vertically_look);
+    theta_input_system_bind_input(theta_application_get_input(sandbox), "LookVertically", look_vertically, &vertically_look);
 
     theta_input_layout reset;
     reset.type = THETA_INPUT_LAYOUT_TYPE_KEYBOARD;
     reset.input_layout = INIT_STRUCT(theta_input_layout_keyboard);
     ((theta_input_layout_keyboard*)reset.input_layout)->positive = THETA_KEY_CODE_R;
     ((theta_input_layout_keyboard*)reset.input_layout)->negative = THETA_KEY_CODE_T;
-    theta_input_system_bind_input(sandbox.input, "Reset", reset, &reset_thing);
+    theta_input_system_bind_input(theta_application_get_input(sandbox), "Reset", reset, &reset_thing);
 
     theta_input_layout new_new_layout;
     new_new_layout.type = THETA_INPUT_LAYOUT_TYPE_KEYBOARD;
     new_new_layout.input_layout = INIT_STRUCT(theta_input_layout_keyboard);
     ((theta_input_layout_keyboard*)new_new_layout.input_layout)->positive = THETA_KEY_CODE_LEFT;
     ((theta_input_layout_keyboard*)new_new_layout.input_layout)->negative = THETA_KEY_CODE_RIGHT;
-    theta_input_system_bind_input(sandbox.input, "LightPos", new_new_layout, &light_posf);
+    theta_input_system_bind_input(theta_application_get_input(sandbox), "LightPos", new_new_layout, &light_posf);
 
     theta_input_layout new_new_new_layout;
     new_new_new_layout.type = THETA_INPUT_LAYOUT_TYPE_KEYBOARD;
     new_new_new_layout.input_layout = INIT_STRUCT(theta_input_layout_keyboard);
     ((theta_input_layout_keyboard*)new_new_new_layout.input_layout)->positive = THETA_KEY_CODE_UP;
     ((theta_input_layout_keyboard*)new_new_new_layout.input_layout)->negative = THETA_KEY_CODE_DOWN;
-    theta_input_system_bind_input(sandbox.input, "LightPosSS", new_new_new_layout, &light_posv);
+    theta_input_system_bind_input(theta_application_get_input(sandbox), "LightPosSS", new_new_new_layout, &light_posv);
 
     // char texture_locations[6][MAX_STRING] = 
     // {
@@ -267,7 +267,7 @@ int main() {
     descriptor.api = THETA_API_OPENGL;
     descriptor.starts_in_fullscreen = TRUE;
     descriptor.cursor_lock = FALSE;
-    theta_application_init(&sandbox, descriptor);
-    theta_application_run(&sandbox);
-    theta_application_destruct(&sandbox);
+    sandbox = theta_application_init(descriptor);
+    theta_application_run(sandbox);
+    theta_application_destroy(&sandbox);
 }

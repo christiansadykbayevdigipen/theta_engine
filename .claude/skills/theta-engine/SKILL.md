@@ -142,6 +142,7 @@ every other case the notice is mandatory, without exception.
 | Path | What it is |
 |---|---|
 | `theta/src/` | The engine, built as a shared library (`libtheta`). Every `.c` under it is compiled by a recursive glob. |
+| `theta/src/**/*_internal.h` | Private struct layouts for each opaque handle. Engine-only. |
 | `theta/src/core.h` | Base types (`u32`, `f32`, `BOOL`…), `THETA_API`, logger macros, platform defines, `DATA_CAST`. |
 | `theta/src/theta.h` | Public umbrella header. |
 | `theta/src/renderer/` | API-agnostic renderer objects (mesh, shader, material, texture, skybox, uniform buffer, renderable, shader library). |
@@ -188,11 +189,30 @@ Other conventions in the code:
 - Use the `core.h` types (`u32`, `f32`, `BOOL`/`TRUE`/`FALSE`), not `<stdint.h>`.
 - Public functions are declared with `THETA_API` (it adds `extern "C"` for C++).
 - Headers use `#pragma once`.
-- "Polymorphism" is a struct of function pointers (`update`, `destroy`, …) that
-  the backend's init fills in. Add a backend by writing a new init that sets them.
-- README's planned refactor (init functions returning the object instead of
-  filling a passed-in pointer) is not done yet. Until the user asks for that
-  refactor, follow whatever the surrounding code does.
+- **Opaque handles** (README rules 6–8). Every object is declared only in its
+  public header (`typedef struct theta_x theta_x;`), always used as `theta_x*`.
+  Its fields live in a private `x_internal.h` next to it, which only engine
+  `.c` files include, never `theta.h` or app code.
+- **Init returns, destroy nulls.** `theta_x* theta_x_init(...)` returns the
+  handle; `void theta_x_destroy(theta_x** x)` frees it and sets `*x = NULL`,
+  and does nothing for NULL. New objects follow the same shape.
+- **No public members.** Expose functions, not fields. Values meant to be
+  changed get a pointer getter (`theta_transform* theta_camera_get_transform`).
+  Only plain data structs that callers fill in keep public fields
+  (`theta_transform`, `theta_light`, `theta_component`, input layouts,
+  `theta_material_descriptor`, `theta_application_descriptor`).
+- **Ownership is documented** in each init/destroy comment (for example, a
+  renderable owns its mesh, material and shader; a scene owns its camera and
+  game objects; a material does not own its textures).
+- **Backends.** The hidden struct holds function pointers (`update`,
+  `destroy`, …) that the backend's init fills in, and a public wrapper calls
+  through them (`theta_window_update(window)`). The backend `destroy` frees
+  only its own data; the generic destroy frees the handle. Add a backend by
+  writing a new init that sets the pointers.
+- The renderer, shader library and scene manager are deliberately global
+  modules with no handle.
+- Known bugs are tracked in `ISSUES.md`. Check it before reporting a problem,
+  and add newly found ones there.
 
 ## Building
 

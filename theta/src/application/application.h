@@ -8,7 +8,6 @@ This file was refactored with the assistance of generative AI.
 
 #include "window/window.h"
 #include "input/input.h"
-#include "timer/timer.h"
 
 #define SEC_PER_UPDATE 0.016
 
@@ -35,21 +34,30 @@ typedef struct {
 }theta_application_descriptor;
 
 /*
-@brief This is an application structure in which the user defines their version of the application.
+@brief An opaque handle to an application, in which the user defines their version of the application. Create one with theta_application_init and free it with theta_application_destroy.
 */
-typedef struct theta_application{
-    theta_application_descriptor descriptor;
-    theta_window* window;
-    theta_input_system* input;
-    theta_timer* timer;
-}theta_application;
+typedef struct theta_application theta_application;
 
 /*
 @brief This initializes the theta application
 @param descriptor A descriptor to the parameters of which this application should be initialized as.
-@retuns The initialized application
+@return A handle to the initialized application.
 */
-THETA_API void theta_application_init(theta_application* app, theta_application_descriptor descriptor);
+THETA_API theta_application* theta_application_init(theta_application_descriptor descriptor);
+
+/*
+@brief Gets the application's window.
+@param app The application.
+@return The window handle. Owned by the application.
+*/
+THETA_API theta_window* theta_application_get_window(theta_application* app);
+
+/*
+@brief Gets the application's input system, for binding inputs.
+@param app The application.
+@return The input system handle. Owned by the application.
+*/
+THETA_API theta_input_system* theta_application_get_input(theta_application* app);
 
 /*
 @brief This runs the application. This also starts the game loop. This will perform a while loop until the user requests the application to be closed. Hence, no function calls will be called after this in your main function, until the application has been requested to be terminated.
@@ -64,7 +72,7 @@ THETA_API u32 theta_application_get_window_current_width(theta_application* app)
 THETA_API u32 theta_application_get_window_current_height(theta_application* app);
 
 /*
-@brief This destructs the theta application. This should ideally be called after theta_application_run.
-@param app This is a pointer to an initialized application structure.
+@brief This destroys the theta application, along with its window, input system and timer, and sets the caller's handle to NULL. This should ideally be called after theta_application_run.
+@param app A pointer to the application handle to destroy. Does nothing if it is NULL or points to NULL.
 */
-THETA_API void theta_application_destruct(theta_application* app);
+THETA_API void theta_application_destroy(theta_application** app);

@@ -23,7 +23,7 @@ This file was refactored with the assistance of generative AI.
 #include "imgui.h"
 #include "timer/timer.h"
 
-theta_application g_app;
+theta_application* g_app;
 theta_application_descriptor g_descriptor;
 
 #define STRING_SIZE 512
@@ -54,7 +54,7 @@ void start(theta_application* app) {
 
     ImGui::StyleColorsDark();
 
-    void* handlea = theta_window_get_window_handle(app->window);
+    void* handlea = theta_window_get_window_handle(theta_application_get_window(app));
     GLFWwindow* handle = static_cast<GLFWwindow*>(handlea);
 
     ImGui_ImplGlfw_InitForOpenGL(handle, TRUE);
@@ -344,7 +344,7 @@ int main() {
     g_descriptor.render = &render;
     g_descriptor.terminate = &terminate;
 
-    theta_application_init(&g_app, g_descriptor);
-    theta_application_run(&g_app);
-    theta_application_destruct(&g_app);
+    g_app = theta_application_init(g_descriptor);
+    theta_application_run(g_app);
+    theta_application_destroy(&g_app);
 }

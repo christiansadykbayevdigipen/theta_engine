@@ -59,3 +59,6 @@ opaque-handles refactor and may drift.
 11. **Unreachable `return 0.1f;`** in theta/src/timer/platform/win32/timer_win32.c:47.
 12. **Stale `.gitignore` entry.** `/glfw_build/` (line 1) is no longer produced
    since GLFW builds through CMake.
+13. **`sandbox/src/exp_main.c` is stale.** It isn't part of the build and
+   still uses the pre-handle API (`theta_application_destruct`, stack-allocated
+   objects). It won't compile if added back.

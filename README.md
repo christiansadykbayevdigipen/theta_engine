@@ -3,7 +3,7 @@
  Engine made at digipen for CS230. Programmed in C.
 
 # Todo
-1. Refactor a lot of code. Make it so that everything that initializes functions is returned rather than passed through. For example, instead of theta_window_init(theta_window*), it will just be theta_window* window = theta_window_init();
+ See res/TODO for planned work and ISSUES.md for known bugs.
 
 # Style guide
 
@@ -12,6 +12,9 @@
  3. Commenting style guide. Every function and struct must be commented. Structs must have @brief information and @param for each field in the struct. The same with functions.
  4. Uninterpreted data buffers. Every single object that contains information that is hidden, must be called uninterpreted_data, so that the DATA_CAST macro may work properly. If not, the DATA_CAST macro may not work properly.
  5. Structs used to fill in uninterpreted data buffers must have the name of the inherited object name, followed by 'specifics.' For example, "theta_shared_window_specifics." Remember, theta_shared_window inherits theta_window.
+ 6. Opaque handles. Every object is an opaque handle: its public header only declares it, for example typedef struct theta_window theta_window;, and the fields live in a private header next to it, for example window_internal.h. Only engine .c files may include the _internal.h headers. Always write the pointer: theta_window*.
+ 7. Init and destroy. Init functions return the handle: theta_window* window = theta_window_init(...);. Destroy functions take a pointer to the handle, free the object and set the handle to NULL: theta_window_destroy(&window);. Destroying a NULL handle does nothing.
+ 8. No public members. Use functions instead of reaching into an object. Values that are meant to be changed get a getter that returns a pointer, for example theta_transform* transform = theta_camera_get_transform(camera);. Only plain data structs that you fill in and pass to a function keep public fields, for example theta_transform, theta_light and theta_material_descriptor.
 
 # How to build this project
  Everything, including GLFW, builds through CMake (3.21 or newer). There are no scripts to run first.

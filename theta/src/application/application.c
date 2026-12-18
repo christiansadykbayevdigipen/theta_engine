@@ -3,6 +3,7 @@ This file was refactored with the assistance of generative AI.
 */
 
 #include "application.h"
+#include "application_internal.h"
 #include "input/input.h"
 #include "timer/timer.h"
 
@@ -14,8 +15,10 @@ This file was refactored with the assistance of generative AI.
 #include "renderer/renderer.h"
 #include "object/scene_manager.h"
 
-void theta_application_init(theta_application* app, theta_application_descriptor descriptor) {
+theta_application* theta_application_init(theta_application_descriptor descriptor) {
     THETA_PROFILE();
+
+    theta_application* app = INIT_STRUCT(theta_application);
 
     char full_window_name[MAX_STRING] = "[Powered by Theta] - ";
 
@@ -33,6 +36,16 @@ void theta_application_init(theta_application* app, theta_application_descriptor
     theta_window_set_cursor_lock(app->window, app->descriptor.cursor_lock);
 
     app->timer = theta_timer_init();
+
+    return app;
+}
+
+theta_window* theta_application_get_window(theta_application* app) {
+    return app->window;
+}
+
+theta_input_system* theta_application_get_input(theta_application* app) {
+    return app->input;
 }
 
 static void _theta_application_update(theta_application* app, f64 elapsed) {
@@ -103,16 +116,23 @@ u32 theta_application_get_window_current_height(theta_application* app) {
     return height;
 }
 
-void theta_application_destruct(theta_application* app) {
-    if(app->descriptor.terminate != NULL) app->descriptor.terminate(app);
+void theta_application_destroy(theta_application** app) {
+    if(app == NULL || *app == NULL) {
+        return;
+    }
+
+    if((*app)->descriptor.terminate != NULL) (*app)->descriptor.terminate(*app);
     
-    theta_window_destroy(&app->window);
+    theta_window_destroy(&(*app)->window);
 
     theta_renderer_destroy();
 
-    theta_input_system_destroy(&app->input);
+    theta_input_system_destroy(&(*app)->input);
 
     theta_scene_manager_destroy();
 
-    theta_timer_destroy(&app->timer);
+    theta_timer_destroy(&(*app)->timer);
+
+    free(*app);
+    *app = NULL;
 }
